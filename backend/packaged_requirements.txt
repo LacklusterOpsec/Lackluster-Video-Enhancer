@@ -1,0 +1,14 @@
+sympy
+tqdm
+typing_extensions
+packaging
+requests
+opencv-python-headless
+pypresence
+mpmath
+pillow
+numpy==2.2.2
+scenedetect
+platformdirs
+fastapi
+uvicorn

@@ -18,3 +18,6 @@ torchvision==0.25.0
 einops
 safetensors
 torch_tensorrt==2.10.0
+platformdirs
+fastapi
+uvicorn
