@@ -178,8 +178,6 @@ jobs:
     needs: [validate]
     runs-on: macos-15-intel
     permissions: write-all  
-    env:
-      HOMEBREW_NO_REQUIRE_TAP_TRUST: 1
     steps:
 
       - uses: actions/checkout@v5
@@ -190,14 +188,7 @@ jobs:
           python-version: 3.11.9
 
       - name: Install Python Dependencies
-
-        run: |
-
-          brew untap aws/tap || true
-          brew install llvm@15
-          brew link --overwrite llvm@15
-          brew install pyside@6
-          python3 -m pip install -r requirements.txt
+        run: python3 -m pip install -r requirements.txt
 
       - name: Build
 
@@ -215,26 +206,19 @@ jobs:
 
   build-MacOS_arm64:
     needs: [validate]
-    runs-on: macos-15
+    runs-on: macos-26
 
     permissions: write-all  
-    env:
-      HOMEBREW_NO_REQUIRE_TAP_TRUST: 1
     steps:
       - uses: actions/checkout@v5
 
       - name: Set up Python
-
         uses: actions/setup-python@v6
-
         with:
           python-version: 3.11.9
 
       - name: Install Python Dependencies
-        run: |
-          brew untap aws/tap || true
-          brew install pyside@6
-          python3 -m pip install -r requirements.txt
+        run: python3 -m pip install -r requirements.txt
 
       - name: Build
         run: |
