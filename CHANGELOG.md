@@ -1,6 +1,17 @@
-# Unreleased
+# RVE 2.4.3
+### Added
+ - TensorRT Grid Sampler setting in Render Settings and `--tensorrt_grid_sampler` backend option (`auto` / `native` / `decomposed`): `auto` defaults to the native `grid_sampler` path on torch-tensorrt 2.13+ / TRT 11 and decomposed on older stacks; `native` / `decomposed` are debug overrides; `RVE_TRT_DECOMPOSE_GRIDSAMPLER=1` still forces decomposed. Engine cache uses `_gsnative` / `_gsdecomp`. Validated pixel-identical output vs decomposed on RIFE 4.7 (480x832, 1280x2218, dynamic shapes) and RIFE 4.26.heavy on RTX 5060 Ti.
+ - Performance evaluation: backend logs setup/build/render/write timings, GPU memory, and throughput summaries; added `scripts/benchmark_grid_sampler.py` for multi-mode benchmarks and lossless output quality comparison (MAE/RMSE/max diff/PSNR).
 ### Fixed
  - Show paused render status and exclude pause time from FPS and ETA estimates.
+ - Auto-updater now downloads the correct release asset names per platform/architecture (Windows portable, Linux portable x86_64/arm64, macOS x86_64/arm64) and handles macOS archives rooted under `dist/`.
+ - CuPy dependency selection now checks the PyTorch CUDA backend instead of the backend name; CUDA 13 installs `cupy-cuda13x==14.3.0`, older CUDA installs `cupy-cuda12x==13.3.0`.
+ - Uninstalling PyTorch/TensorRT backends now also removes `torchvision`, `torch-tensorrt`, `dllist`, and `psutil`.
+ - TensorRT 11 installs now use the matching CUDA 13 TensorRT package family (`tensorrt_cu13*`).
+ - Explicit `bfloat16` precision on TensorRT now resolves to fp16 when supported (fp32 fallback), matching documentation.
+ - Home tab changelog priority uses the application version dynamically; release API requests have timeouts.
+ - `scripts/test_version_speed.py` now targets this fork and checks out each tag before benchmarking.
+ - macOS CI archives now use `REAL-Video-Enhancer/` as the archive root.
 # RVE 2.4.2
 ### Added
  - PyTorch 2.13 (CUDA 13 / Blackwell / RTX 50-series) as an installable option, paired with TensorRT 11 and torch-tensorrt 2.13. Older PyTorch versions (2.9 / 2.8 / 2.6) remain selectable for older GPUs.
@@ -19,7 +30,6 @@
  - PyInstaller build error on Python 3.11 (`backports` runtime import); `build.py` no longer force-recreates an existing venv.
  - TensorRT engine builds no longer fail on Ampere+/Blackwell GPUs when using `auto` precision (bf16 is not supported for TensorRT engines; `auto` now uses fp16 for the TensorRT backend, while bf16 remains available for the PyTorch backend).
  - RIFE TensorRT ghosting / checkerboard / white-patch artifacts on TRT 11 (Blackwell) fixed: engines are now built strict fp16 (no mixed-precision `use_explicit_typing`, which is broken for `grid_sample` upstream - pytorch/TensorRT#4074) and the warp keeps fp16 end-to-end.
- - RIFE TensorRT `grid_sampler` path is now selectable via the **TensorRT Grid Sampler** setting (`auto` = native on torch-tensorrt 2.13+ / TRT 11, decomposed on older stacks; `native` / `decomposed` debug overrides). The decomposed path remains available via UI or `RVE_TRT_DECOMPOSE_GRIDSAMPLER=1`; engine caches use `_gsnative` / `_gsdecomp` suffixes. Validated pixel-identical output vs decomposed on RIFE 4.7 / RTX 5060 Ti at 480x832 and 1280x2218.
  - macOS CI builds fixed (Homebrew tap trust + llvm linking).
  - GitHub Actions migrated to Node 24 runtimes.
 ### Changed
@@ -34,8 +44,6 @@
  - Performance: scene detection now downscales on the GPU.
  - Performance: output override scale resize moved off the CPU path.
  - Performance: NCNN fallback reuses its extractor.
- - Performance evaluation: backend logs setup/build/render/write timings, GPU memory, and throughput summaries; added `scripts/benchmark_grid_sampler.py` for multi-mode benchmarks and lossless output quality comparison.
- - Performance evaluation: TensorRT 11 installs now use the matching CUDA 13 TensorRT package family.
 # RVE 2.4.1
 ### Fixed
  - Sudo scene detect models on non-nvidia gpus.

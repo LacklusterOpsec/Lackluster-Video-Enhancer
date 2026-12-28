@@ -13,7 +13,7 @@ on:
         type: boolean
 
 env:
-  APP_VERSION: 2.4.2
+  APP_VERSION: 2.4.3
   LINUX_CLIENT_PYTHON_VER: 3.12.9
 
 jobs:
@@ -205,7 +205,7 @@ jobs:
     
       - name: compress archive
         run: |
-          zip -r REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_x86_64.zip dist/REAL-Video-Enhancer/
+          cd dist && zip -r ../REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_x86_64.zip REAL-Video-Enhancer/
 
       - name: Save Archive as artifact
         uses: actions/upload-artifact@v6
@@ -244,7 +244,7 @@ jobs:
         run: |
 
 
-          zip -r REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_arm64.zip dist/REAL-Video-Enhancer/
+          cd dist && zip -r ../REAL-Video-Enhancer-${{ env.APP_VERSION }}-MacOS_arm64.zip REAL-Video-Enhancer/
 
       - name: Save Archive as artifact
         uses: actions/upload-artifact@v6
