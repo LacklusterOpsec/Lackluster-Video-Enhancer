@@ -382,7 +382,11 @@ class DownloadDependencies:
                     "einops==0.8.1",
                     
                 ]
-                deps += ["cupy-cuda12x==13.3.0"] if "cu" in backend else []
+                torch_backend_lower = (torch_backend or "").lower()
+                if "cu13" in torch_backend_lower:
+                    deps += ["cupy-cuda13x==14.3.0"]
+                elif "cu" in torch_backend_lower:
+                    deps += ["cupy-cuda12x==13.3.0"]
                 return_code = self.pip(deps, install)
                 return_codes.append(return_code)
                 
@@ -391,7 +395,11 @@ class DownloadDependencies:
                         "--no-deps",
                         f"torchvision=={torchvision_version}{torch_backend}",
                     ]
-                    return_code = self.pip(deps, install)
+                else:
+                    deps = [
+                        f"torchvision=={torchvision_version}{torch_backend}",
+                    ]
+                return_code = self.pip(deps, install)
 
                 return_codes.append(return_code)
 
@@ -409,10 +417,11 @@ class DownloadDependencies:
                         f"tensorrt_{trt_cuda}_bindings=={trt_ver}",
                         
                     ]
+                    torch_version = torch_version[:-1] + "0" # remove the last character (2.7.1 -> 2.7.0), torch tensorrt doesnt release a new version for every new pytorch minor release
                     if install:
-                        
-                        torch_version = torch_version[:-1] + "0" # remove the last character (2.7.1 -> 2.7.0), torch tensorrt doesnt release a new version for every new pytorch minor release
                         deps += ["--no-deps","dllist","psutil",f"torch-tensorrt=={torch_version}{torch_backend}"]
+                    else:
+                        deps += ["dllist","psutil",f"torch-tensorrt=={torch_version}{torch_backend}"]
 
                     return_code = self.pip(deps, install)
                     return_codes.append(return_code)

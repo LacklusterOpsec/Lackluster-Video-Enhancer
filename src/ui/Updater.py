@@ -17,6 +17,7 @@ from ..constants import (
     LIBS_NAME,
     PYTHON_VERSION,
     HAS_NETWORK_ON_STARTUP,
+    CPU_ARCH,
     
 )
 from ..DownloadDeps import DownloadDependencies
@@ -92,22 +93,29 @@ class ApplicationUpdater:
         if HAS_NETWORK_ON_STARTUP:
             self.tag = self.get_latest_version_tag()
             self.clean_tag = self.get_latest_version_tag(clean_tag=True)
-            if PLATFORM == "win32":
-                platform_name = "Windows"
-            elif PLATFORM == "darwin":
-                platform_name = "MacOS"
-            else:
-                platform_name = "Linux"
-
-            self.file_name = f"REAL-Video-Enhancer-{self.clean_tag}-{platform_name}.zip"
+            self.file_name = self.get_asset_name(self.clean_tag)
             self.download_url = self.build_download_url()
+
+    @staticmethod
+    def get_asset_name(clean_tag: str) -> str:
+        arch = "arm64" if CPU_ARCH in ("arm64", "aarch64") else "x86_64"
+        if PLATFORM == "win32":
+            return f"REAL-Video-Enhancer-{clean_tag}-Windows-portable_x86_64.zip"
+        if PLATFORM == "darwin":
+            return f"REAL-Video-Enhancer-{clean_tag}-MacOS_{arch}.zip"
+        return f"REAL-Video-Enhancer-{clean_tag}-Linux-portable_{arch}.zip"
+
+    @staticmethod
+    def _version_tuple(value: str) -> tuple:
+        return tuple(int(part) for part in value.split(".") if part.isdigit())
 
     def check_for_updates(self):
         if networkCheck():
             tag = self.get_latest_version_tag(clean_tag=True)
-            return not tag == version and int(tag.replace(".", "")) > int(
-                version.replace(".", "")
-            )  # returns true if there is a new version
+            try:
+                return self._version_tuple(tag) > self._version_tuple(version)
+            except Exception:
+                return False
         return False
 
     def download_new_version(self):
@@ -135,16 +143,22 @@ class ApplicationUpdater:
         else:
             folder_to_copy_from = "REAL-Video-Enhancer"
 
+        candidates = [
+            os.path.join(TEMP_DOWNLOAD_PATH, folder_to_copy_from),
+            os.path.join(TEMP_DOWNLOAD_PATH, "dist", folder_to_copy_from),
+        ]
+        source_root = next((path for path in candidates if os.path.exists(path)), candidates[0])
+
         FileHandler.moveFolder(
-            os.path.join(TEMP_DOWNLOAD_PATH, folder_to_copy_from, "backend"),
+            os.path.join(source_root, "backend"),
             os.path.join(BACKEND_PATH),
         )
         FileHandler.moveFolder(
-            os.path.join(TEMP_DOWNLOAD_PATH, folder_to_copy_from, EXE_NAME),
+            os.path.join(source_root, EXE_NAME),
             os.path.join(EXE_PATH),
         )
         FileHandler.moveFolder(
-            os.path.join(TEMP_DOWNLOAD_PATH, folder_to_copy_from, LIBS_NAME),
+            os.path.join(source_root, LIBS_NAME),
             os.path.join(LIBS_PATH),
         )
 
@@ -157,7 +171,7 @@ class ApplicationUpdater:
 
     def get_latest_version_tag(self, clean_tag=False) -> str:
         url = "https://api.github.com/repos/LacklusterOpsec/Lackluster-Video-Enhancer/releases/latest"
-        response = requests.get(url)
+        response = requests.get(url, timeout=10)
         if response.status_code == 200:
             latest_release = response.json()
             tag_name = latest_release["tag_name"]

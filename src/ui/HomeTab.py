@@ -3,6 +3,7 @@ import sys
 
 from ..Util import openLink, networkCheck
 from ..constants import CWD
+from ..version import version
 import requests
 
 
@@ -16,7 +17,8 @@ class HomeTab:
         fetched_tag = ""
         try:
             response = requests.get(
-                "https://api.github.com/repos/LacklusterOpsec/Lackluster-Video-Enhancer/releases"
+                "https://api.github.com/repos/LacklusterOpsec/Lackluster-Video-Enhancer/releases",
+                timeout=10,
             )
             releases = response.json()
             releaseTags = [release["tag_name"] for release in releases][:5]
@@ -35,7 +37,7 @@ class HomeTab:
         else:
             try:
                 fetched = tuple(map(int, fetched_tag.split(".")))
-                local = tuple(map(int, "2.4.2".split(".")))
+                local = tuple(map(int, version.split(".")))
                 if fetched < local:
                     changeLog = self._local_changelog()
             except Exception:
