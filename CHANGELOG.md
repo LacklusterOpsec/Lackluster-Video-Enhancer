@@ -1,3 +1,6 @@
+# Unreleased
+### Fixed
+ - Show paused render status and exclude pause time from FPS and ETA estimates.
 # RVE 2.4.2
 ### Added
  - PyTorch 2.13 (CUDA 13 / Blackwell / RTX 50-series) as an installable option, paired with TensorRT 11 and torch-tensorrt 2.13. Older PyTorch versions (2.9 / 2.8 / 2.6) remain selectable for older GPUs.

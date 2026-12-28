@@ -62,7 +62,8 @@ class InformationWriteOut:
         border_detect: bool = False,
         hdr_mode: bool = False,
     ):
-        self.startTime = time.time()
+        self.startTime = time.monotonic()
+        self.pauseStartTime = 0.0
         self.sharedMemoryID = sharedMemoryID
         self.paused_shared_memory_id = paused_shared_memory_id
         self.width = outputWidth
@@ -74,7 +75,6 @@ class InformationWriteOut:
         self.previewFrame = None
         self.last_length = 0
         self.framesRendered = 1
-        self.total_paused_time_seconds = 0
         self.hdr_mode = hdr_mode
         self.sharedMemoryChunkSize = sharedMemoryChunkSize
 
@@ -120,7 +120,7 @@ class InformationWriteOut:
         """
 
         # Estimate the remaining time
-        elapsed_time = time.time() - self.startTime
+        elapsed_time = time.monotonic() - self.startTime
         time_per_iteration = elapsed_time / framesRendered
         remaining_iterations = self.totalOutputFrames - framesRendered
         remaining_time = remaining_iterations * time_per_iteration
@@ -151,21 +151,16 @@ class InformationWriteOut:
             log(f"Shared memory name: {self.shm.name}")
         i = 0
         while not self.stop:
-            time.sleep(0.5)  # setting this to a higher value will reduce the cpu usage, and increase fps
-            self.isPaused = self.pausedManager.pause_manager()
+            isPaused = bool(self.pausedManager.pause_manager())
+            if isPaused and not self.isPaused:
+                self.pauseStartTime = time.monotonic()
+            elif self.isPaused and not isPaused:
+                self.startTime += time.monotonic() - self.pauseStartTime
+            self.isPaused = isPaused
 
-            if self.isPaused:
-                pause_start_time = time.time()
-                while self.isPaused and not self.stop:
-                    self.isPaused = self.pausedManager.pause_manager()
-                    time.sleep(0.5)
-                paused_duration = time.time() - pause_start_time
-                self.total_paused_time_seconds += paused_duration
-
-            if self.previewFrame is not None and self.framesRendered > 0:
+            if not self.isPaused and self.previewFrame is not None and self.framesRendered > 0:
                 # print out data to stdout
-                active_time = time.time() - self.startTime - self.total_paused_time_seconds
-                fps = round(self.framesRendered / max(active_time, 1))
+                fps = round(self.framesRendered / (time.monotonic() - self.startTime))
                 eta = self.calculateETA(framesRendered=self.framesRendered)
                 message = f"FPS: {fps} Current Frame: {self.framesRendered} ETA: {eta}"
                 if i == 0:
@@ -193,3 +188,4 @@ class InformationWriteOut:
                         self.shm.buf[:self.sharedMemoryChunkSize] = frame_to_write
                     except Exception as e:
                         log("Failed to write preview frame to shared memory: " + str(e))
+            time.sleep(0.5) # setting this to a higher value will reduce the cpu usage, and increase fps
