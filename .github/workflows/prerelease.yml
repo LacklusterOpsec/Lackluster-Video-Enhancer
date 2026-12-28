@@ -215,7 +215,7 @@ jobs:
 
   build-MacOS_arm64:
     needs: [validate]
-    runs-on: macos-14
+    runs-on: macos-15
 
     permissions: write-all  
     env:
