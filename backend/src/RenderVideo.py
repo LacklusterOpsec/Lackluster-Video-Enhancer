@@ -3,7 +3,7 @@ import os
 import math
 import threading
 import traceback
-from time import sleep, time
+from time import sleep, time, perf_counter
 from typing import Optional
 import sys
 from multiprocessing import shared_memory
@@ -113,6 +113,7 @@ class Render:
         sharedMemoryID: Optional[str] = None,
         trt_optimization_level: int = 3,
         trt_dynamic_shapes: bool = False,
+        trt_grid_sampler: str = "auto",
         override_upscale_scale: int | None = None,
         UHD_mode: bool = False,
         slomo_mode: bool = False,
@@ -120,6 +121,7 @@ class Render:
         ensemble: bool = False,
         output_to_mpv: bool = False,
     ):
+        setup_start = perf_counter()
         self.inputFile = inputFile
         self.backend = backend
         self.upscaleModel = upscaleModel
@@ -145,6 +147,7 @@ class Render:
         self.sceneDetectSensitivty = sceneDetectSensitivity
         self.sharedMemoryID = sharedMemoryID
         self.trt_optimization_level = trt_optimization_level
+        self.trt_grid_sampler = trt_grid_sampler
         self.uncacheNextFrame = False
         self.UHD_mode = UHD_mode
         self.dynamic_scaled_optical_flow = dynamic_scaled_optical_flow
@@ -312,6 +315,8 @@ class Render:
         )
         
 
+        log(f"Performance summary: model_setup_s={perf_counter() - setup_start:.2f}")
+
         self.renderThread = Thread(target=self.render)
         self.ffmpegReadThread = Thread(target=self.readBuffer.read_frames_into_queue)
         self.ffmpegWriteThread = Thread(target=self.writeBuffer.write_out_frames)
@@ -340,6 +345,9 @@ class Render:
 
     def render(self):
         frames_rendered = 0
+        render_start = perf_counter()
+        input_frames_processed = 0
+        output_frames_processed = 0
         """
         from viztracer import VizTracer
         tracer = VizTracer()
@@ -360,6 +368,7 @@ class Render:
                 self.informationHandler.stopWriting()
                 break
 
+            input_frames_processed += 1
             if self.interpolateModel:  # detect scene changes before any calculations, as cv2 misbehaves on AI-processed frames
                 sceneDetect = self.sceneDetect.detect(frame)
 
@@ -386,6 +395,7 @@ class Render:
                     bytes_out = interpolated_frame.get_frame_bytes() if type(interpolated_frame) != bytes else interpolated_frame
                     self.informationHandler.update(bytes_out)
                     self.writeBuffer.writeQueue.put(bytes_out)
+                    output_frames_processed += 1
 
             if self.upscaleModel:
                 frame = self.upscaleOption(
@@ -402,7 +412,29 @@ class Render:
             self.informationHandler.update(bytes_out)
 
             self.writeBuffer.writeQueue.put(bytes_out)
+            output_frames_processed += 1
             frames_rendered += int(self.ceilInterpolateFactor)
+        render_elapsed = perf_counter() - render_start
+        if render_elapsed > 0:
+            log(
+                "Performance summary: "
+                f"input_frames={input_frames_processed} "
+                f"output_frames={output_frames_processed} "
+                f"render_elapsed_s={render_elapsed:.2f} "
+                f"avg_fps={output_frames_processed / render_elapsed:.2f}"
+            )
+        try:
+            import torch
+            if torch.cuda.is_available():
+                free, total = torch.cuda.mem_get_info()
+                log(
+                    "Performance summary: "
+                    f"gpu_mem_used_gib={(total - free) / (1024 ** 3):.2f} "
+                    f"torch_peak_allocated_gib={torch.cuda.max_memory_allocated() / (1024 ** 3):.2f} "
+                    f"torch_peak_reserved_gib={torch.cuda.max_memory_reserved() / (1024 ** 3):.2f}"
+                )
+        except Exception:
+            pass
         self.writeBuffer.writeQueue.put(None)
         """
         tracer.stop()
@@ -542,6 +574,7 @@ class Render:
                 UHDMode=self.UHD_mode,
                 drba=self.drba,
                 trt_optimization_level=self.trt_optimization_level,
+                trt_grid_sampler=self.trt_grid_sampler,
                 ensemble=self.ensemble,
                 dynamicScaledOpticalFlow=self.dynamic_scaled_optical_flow,
                 max_timestep=self.maxTimestep,

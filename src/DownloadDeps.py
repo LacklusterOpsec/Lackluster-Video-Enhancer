@@ -401,11 +401,12 @@ class DownloadDependencies:
                         trt_ver = "11.0.0.114"  # torch-tensorrt 2.13 -> TensorRT 11.0
                     else:
                         trt_ver = "10.12.0.36"
+                    trt_cuda = "cu13" if trt_ver.startswith("11.") else "cu12"
                     deps = [
                         f"tensorrt=={trt_ver}",
-                        f"tensorrt_cu12=={trt_ver}",
-                        f"tensorrt-cu12_libs=={trt_ver}",
-                        f"tensorrt_cu12_bindings=={trt_ver}",
+                        f"tensorrt_{trt_cuda}=={trt_ver}",
+                        f"tensorrt-{trt_cuda}_libs=={trt_ver}",
+                        f"tensorrt_{trt_cuda}_bindings=={trt_ver}",
                         
                     ]
                     if install:
