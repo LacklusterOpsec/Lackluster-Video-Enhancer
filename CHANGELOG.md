@@ -1,5 +1,6 @@
 # RVE 2.4.3
 ### Added
+ - PyTorch 2.15.0 (`+cu132`) as an installable option, paired with torch-tensorrt 2.15.0 and TensorRT 11.4.0.106 (`tensorrt_cu13` packages). TensorRT 11.5 is not compatible with torch-tensorrt 2.15.0 (requires `>=11.4,<11.5`). PyTorch 2.13 remains the default.
  - TensorRT Grid Sampler setting in Render Settings and `--tensorrt_grid_sampler` backend option (`auto` / `native` / `decomposed`): `auto` defaults to the native `grid_sampler` path on torch-tensorrt 2.13+ / TRT 11 and decomposed on older stacks; `native` / `decomposed` are debug overrides; `RVE_TRT_DECOMPOSE_GRIDSAMPLER=1` still forces decomposed. Engine cache uses `_gsnative` / `_gsdecomp`. Validated pixel-identical output vs decomposed on RIFE 4.7 (480x832, 1280x2218, dynamic shapes) and RIFE 4.26.heavy on RTX 5060 Ti.
  - Performance evaluation: backend logs setup/build/render/write timings, GPU memory, and throughput summaries; added `scripts/benchmark_grid_sampler.py` for multi-mode benchmarks and lossless output quality comparison (MAE/RMSE/max diff/PSNR).
 ### Fixed

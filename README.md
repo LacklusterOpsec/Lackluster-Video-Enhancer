@@ -42,7 +42,8 @@
 
 | Version | CUDA wheel | GPU support | Notes |
 |---|---|---|---|
-| **2.13.0** (default) | `+cu130` | RTX 20/30/40/50 (Turing / sm_75 and newer) | Newest. Best on RTX 50-series / Blackwell. Pairs with TensorRT 11. Requires CUDA 13-capable drivers. |
+| **2.15.0** | `+cu132` | RTX 20/30/40/50 (Turing / sm_75 and newer) | Newest option (branch test). Pairs with torch-tensorrt 2.15 and TensorRT 11.4. Requires CUDA 13-capable drivers. |
+| **2.13.0** (default) | `+cu130` | RTX 20/30/40/50 (Turing / sm_75 and newer) | Stable default. Best on RTX 50-series / Blackwell. Pairs with TensorRT 11.0. Requires CUDA 13-capable drivers. |
 | **2.9.0** | `+cu130` | RTX 20/30/40 (Turing+) | Stable all-rounder. |
 | **2.8.0** | `+cu129` | RTX 20/30/40 (Turing+) | |
 | **2.6.0** | `+cu118` | GTX 10/16, V100 and older (Pascal/Volta/Turing+) | Legacy fallback. Use this if newer versions fail to load on your GPU. |
@@ -50,7 +51,7 @@
 Notes:
 - **CUDA 13 (`+cu130`) requires Turing or newer (sm_7.5+).** Maxwell/Pascal/Volta GPUs (GTX 900/10, V100) must use the CUDA 11.8 build (**2.6.0**).
 - Volta (V100) support was dropped from newer CUDA 12.8+/13 wheel sets; use 2.6.0 for those cards.
-- **ROCm (AMD, Linux only):** 2.13 → ROCm 7.2, 2.9/2.8 → ROCm 6.4, 2.6 → ROCm 6.2.4.
+- **ROCm (AMD, Linux only):** 2.15 → ROCm 7.14, 2.13 → ROCm 7.2, 2.9/2.8 → ROCm 6.4, 2.6 → ROCm 6.2.4.
 - **XPU (Intel):** available on all listed versions.
 - **MPS (Apple Silicon):** locked to PyTorch 2.9.0 for uint16 (HDR) support.
 
@@ -67,6 +68,7 @@ Notes:
 
 | PyTorch | TensorRT | torch-tensorrt | Notes |
 |---|---|---|---|
+| **2.15.0** | **11.4.0.106** | 2.15.0 | CUDA 13.2. Requires Turing+ (RTX 20-series / sm_75+). |
 | **2.13.0** | **11.0.0.114** | 2.13.0 | CUDA 13. Requires Turing+ (RTX 20-series / sm_75+). |
 | 2.9.0 / 2.8.0 / 2.6.0 | 10.12.0.36 | matching torch version | Older TRT 10 line. |
 
