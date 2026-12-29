@@ -8,12 +8,12 @@
 ; Custom defines
   !define NAME "REAL Video Enhancer"
   !define APPFILE "REAL-Video-Enhancer.exe"
-  !define VERSION "2.4.3"
+  !define VERSION "2.4.4"
   !define SLUG "${NAME} v${VERSION}"
   !define COMPANYNAME "LacklusterOpsec"
   !define VERSIONMAJOR 2
   !define VERSIONMINOR 4
-  !define VERSIONBUILD 3
+  !define VERSIONBUILD 4
   !define DISPLAYVERSION "${VERSIONMAJOR}.${VERSIONMINOR}.${VERSIONBUILD}"
   !define INSTALLSIZE 297000
 
